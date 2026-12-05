@@ -1,14 +1,13 @@
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const botDir = dirname(fileURLToPath(import.meta.url));
-const text = readFileSync(join(botDir, "entry.txt"), "utf-8");
+// Reads the single committed BTC call from entry.txt next to this file and
+// writes it byte for byte to the grader's output file. Deterministic:
+// the same sentence on every run, no timestamps, no randomness.
+const here = dirname(fileURLToPath(import.meta.url));
+const call = readFileSync(join(here, "entry.txt"), "utf8");
 
-function outputDir(): string {
-  return process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-}
-
-const outDir = outputDir();
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), text);
+writeFileSync(join(outDir, "entry.txt"), call, "utf8");
